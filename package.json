@@ -1,0 +1,30 @@
+{
+  "name": "oracle-governance-bot",
+  "version": "1.0.0",
+  "description": "Order of Zait GAist governance & project management system",
+  "main": "order-pm-bot.js",
+  "type": "module",
+  "scripts": {
+    "start": "node order-pm-bot.js",
+    "dev": "node --watch order-pm-bot.js",
+    "saas": "node saas-pm-bot.js",
+    "saas:dev": "node --watch saas-pm-bot.js",
+    "governance-only": "node bot.js",
+    "legacy-sqlite": "node bot-sqlite.js"
+  },
+  "keywords": [
+    "governance",
+    "voting",
+    "telegram",
+    "oracle",
+    "project-management"
+  ],
+  "author": "The Oracle",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "dotenv": "^16.4.0",
+    "node-fetch": "^3.3.2",
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
