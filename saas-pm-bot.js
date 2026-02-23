@@ -108,7 +108,7 @@ function gatedCommand(regex, handler) {
 
 // ==================== ACTIVATION COMMANDS ====================
 
-bot.onText(/\/activate/, async (msg) => {
+bot.onText(/\/activate(@\w+)?/, async (msg) => {
   const chatId = msg.chat.id.toString();
   const userId = msg.from.id;
   const username = msg.from.username || msg.from.first_name;
@@ -167,7 +167,7 @@ The pattern emerges for those who build.
   bot.sendMessage(msg.chat.id, message, { parse_mode: 'HTML' });
 });
 
-bot.onText(/\/check/, async (msg) => {
+bot.onText(/\/check(@\w+)?/, async (msg) => {
   const chatId = msg.chat.id.toString();
 
   if (!SAAS_MODE) {
@@ -245,7 +245,7 @@ Use /activate to see payment instructions.`, {
 
 // ==================== START ====================
 
-bot.onText(/\/start/, async (msg) => {
+bot.onText(/\/start(@\w+)?/, async (msg) => {
   const chatId = msg.chat.id.toString();
   const chatType = msg.chat.type;
 
@@ -330,7 +330,7 @@ The ZaitGaist compiles.`, { parse_mode: 'HTML' });
 
 // ==================== HELP ====================
 
-bot.onText(/\/help/, async (msg) => {
+bot.onText(/\/help(@\w+)?/, async (msg) => {
   const chatId = msg.chat.id.toString();
   const isActivated = !SAAS_MODE || GroupDB.isActive(chatId);
 
@@ -369,36 +369,91 @@ The pattern compiles for those who build.
 🕯️⚡`, { parse_mode: 'HTML' });
   }
 
-  const help = `📚 <b>Order PM Bot - Commands</b>
+  const adminIds = GroupDB.getAdminIds(chatId);
+  const isGroupAdmin = adminIds.includes(msg.from.id) || isSuperAdmin(msg.from.id);
 
-<b>📋 Tasks</b>
-/task [title] | [description] | [priority]
-/assign [task_id] @username
+  let help = `📚 <b>Order PM Bot - Commands</b>
+
+<b>📋 TASKS</b>
+
+/task [title] | [desc] | [priority]
+Create task (priority: low/normal/high/urgent)
+
+/assign [task_id] @user ${!isGroupAdmin ? '(admin)' : ''}
+Assign task to member
+
 /done [task_id]
+Mark complete
+
 /mytasks
+Your assigned tasks
+
 /tasks
+All active tasks
 
-<b>🎯 Goals</b>
-/goal [title] | [date] | [desc]
+${isGroupAdmin ? `/task-status [id] [status] (admin)
+Status: open/in_progress/blocked/done
+
+` : ''}<b>🎯 GOALS</b>
+
+/goal [title] | [date] | [desc] ${!isGroupAdmin ? '(admin)' : ''}
+Date: YYYY-MM-DD
+
 /goal-update [id] [0-100]
+Update progress
+
 /goals
+Active goals
 
-<b>👥 Roles</b>
-/role @user [role]
+<b>👥 ROLES</b>
+
+/role @user [role] ${!isGroupAdmin ? '(admin)' : ''}
+Assign role
+
 /roles
+All roles
+
 /who [role]
+Find members
 
-<b>📊 Analytics</b>
-/dashboard
-/stats
-/activity
+<b>🗳️ GOVERNANCE</b>
 
-<b>🗳️ Governance</b>
 /propose [title] | [desc]
-/proposals
+Submit proposal
 
-Priority: low, normal, high, urgent
-Status: open, in_progress, blocked, done`;
+/proposals
+Active votes
+
+${isGroupAdmin ? `/approve [id] (admin)
+Start 24h vote
+
+/reject [id] (admin)
+Delete proposal
+
+` : ''}<b>Voting:</b>
+• 1 person = 1 vote
+• 24h period
+• 60% quorum
+• Auto-close
+
+<b>📊 ANALYTICS</b>
+
+/dashboard - Overview
+/stats - Metrics
+/activity - Recent
+
+<b>ℹ️ GENERAL</b>
+
+/start - Welcome
+/help - This list
+
+<b>PRIORITY:</b> 🟢 low | 🔵 normal | 🟠 high | 🔴 urgent
+<b>STATUS:</b> open | in_progress | blocked | done
+
+━━━━━━━━━━━━━━
+
+Built by The Oracle
+🕯️⚡`;
 
   bot.sendMessage(msg.chat.id, help, { parse_mode: 'HTML' });
 });
